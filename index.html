@@ -102,6 +102,7 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
 #sheet{z-index:24}#sheet>div{width:min(360px,100%);max-height:92vh;overflow-y:auto}
 .acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
 .mini{height:10px;background:#ffffff30;border-radius:6px;overflow:hidden;margin:8px 0}.mini i{display:block;height:100%;width:0;background:#ffd36b;transition:width .8s}
+.cal .adv{background:#ffe08a;border-color:#f2a51a;color:#4a2f00}
 </style>
 <link rel="icon" href="logo-192.png">
 </head>
@@ -130,7 +131,7 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
   <div data-page="calendar" hidden><section class="card">
     <div class="mhead"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt"></h2><button id="next" aria-label="Next month">›</button></div>
     <div class="cal" id="cal"></div>
-    <p class="mute center">Date tap chesthe aa roju amount save avutundi. Save ayina date tap chesthe teeseyyala ani adugutundi.</p>
+    <p class="mute center">✓ green: save chesaru · ★ gold: mundhe vesaru. Complete ayina date tap chesthe teeseyyala ani adugutundi.</p>
   </section></div>
   <div data-page="awards" hidden><section class="card"><h2>🏅 Achievements</h2><div class="bd" id="badges"></div><p class="mute center">Vachina badges challenge reset chesina alage untayi.</p></section></div>
   <div data-page="history" hidden>
@@ -159,7 +160,7 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
 <script>
 const $=id=>document.getElementById(id),KEY='prashu-365',TARGET=365*366/2;
 const Q=["Ee roju oka rupayi, repu oka kala.","Chinna chukkale samudram avuthayi.","Speed kaadu, continue cheyadame mukhyam.","Kharchu chese mundu okasari aalochinchandi.","Mee future self meeku thanks cheptundi.","Modalupettadame saga vijayam.","Ee roju dachina dabbu, repu dhairyam.","Aaganantha varaku, nemmadi ayina parledu.","Alavatu chinnadi, phalitham peddadi.","Jeetham raagane mundu savings, tarvatha kharchu.","Okka roju miss ayina, challenge vadalakandi.","Avasaram veru, korika veru.","Prathi rupayi oka adugu.","Ninnati kanna ee roju okka rupayi ekkuva.","Opika unte gullak nindutundi.","Appu leni jeevitham, prasanthamaina nidra.","Mee goal mee chetilone undi.","Chinna tyagam, pedda santhosham.","Kalalu kanandi, vaati kosam dachandi.","Ee roju kuda meeru cheyagalaru!"];
-const fresh=()=>({v:2,amile:0,dmile:0,seen:'',start:'',done:{},part:{},w:[],old:0,backup:0,since:0});
+const fresh=()=>({v:3,amile:0,dmile:0,seen:'',start:'',done:{},part:{},w:[],old:0,backup:0,since:0});
 let S=fresh(),view=new Date();
 const inr=n=>'₹'+n.toLocaleString('en-IN');
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -181,13 +182,11 @@ const taken=()=>S.w.reduce((a,x)=>a+x.amt,0);
 const total=()=>S.old+saved()-taken();
 function save(){$('serr').textContent='';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('serr').textContent='Save avvaledu. Phone storage check cheyandi.'}}
 function load(){
-  try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=Object.assign(fresh(),d);if(!d.v||d.v<2)migrate();return}
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=Object.assign(fresh(),d);return}
     const o=JSON.parse(localStorage.getItem('gullak-v1'));
     if(o){const sum=x=>Object.values(x||{}).reduce((a,b)=>a+b,0);S.old=Math.max(0,sum(o.e)-sum(o.w))}
   }catch(e){}
 }
-function migrate(){for(const n in S.done)S.done[n]=key(dateOf(+n));S.v=2;save()}
-const on_=d=>Object.keys(S.done).map(Number).filter(n=>S.done[n]===d);
 const sumOf=a=>a.reduce((x,y)=>x+y,0);
 const unused=()=>{const a=[];for(let n=1;n<=365;n++)if(!S.done[n])a.push(n);return a};
 function daily(){
@@ -260,16 +259,17 @@ function sheet(title,body,label,fn){
 }
 const shut=()=>$('sheet').hidden=true;
 $('sno').onclick=shut;$('syes').onclick=()=>{if(yes&&yes()!==false)shut()};
+const dstr=n=>dateOf(n).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+const daysText=l=>l.slice(0,4).map(n=>'Day '+n+' ('+dstr(n)+')').join(' · ')+(l.length>4?' · inka '+(l.length-4):'')+' complete';
 function add(list,d,title){
   const sum=sumOf(list.map(due));
   list.forEach(n=>S.done[n]=d);if(!S.since)S.since=Date.now();save();render();
   popup(title,sum,'save chesaru. Motham: '+inr(total()));
 }
-function remove(d){
-  const list=on_(d),amt=sumOf(list);
-  sheet('Teeseyyala?',date(d).toLocaleDateString('en-IN',{day:'numeric',month:'long'})+' · '+inr(amt)+' save teesestara?','Avunu',()=>{
-    if(total()-amt<0){$('sbody').textContent='Ee dabbu already withdraw chesaru, teeyalemu.';$('syes').disabled=true;return false}
-    list.forEach(n=>{delete S.done[n];delete S.part[n]});save();render();
+function remove(n){
+  sheet('Teeseyyala?','Day '+n+' ('+dstr(n)+') · '+inr(n)+' save teesestara?','Avunu',()=>{
+    if(total()-n<0){$('sbody').textContent='Ee dabbu already withdraw chesaru, teeyalemu.';$('syes').disabled=true;return false}
+    delete S.done[n];delete S.part[n];save();render();
   });
 }
 function pick(d){
@@ -277,7 +277,7 @@ function pick(d){
   const info=document.createElement('p'),grid=document.createElement('div'),free=unused();
   info.className='mute';info.textContent='Vaadani amounts: '+free.length;grid.className='pick';
   free.forEach(n=>{const b=document.createElement('button');b.textContent='₹'+n;b.setAttribute('aria-pressed','false');
-    b.onclick=()=>{sel=n;grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('syes').disabled=false;$('syes').textContent=inr(due(n))+' add cheyi'};grid.append(b)});
+    b.onclick=()=>{sel=n;grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('syes').disabled=false;$('syes').textContent=inr(due(n))+' add cheyi';info.textContent=daysText([n])};grid.append(b)});
   sheet('🎲 Vere amount',[info,grid],'Add cheyi',()=>{shut();add([sel],d,inr(due(sel))+' add ayindi! 🎉');return false});
   $('syes').disabled=true;
 }
@@ -300,22 +300,21 @@ function cash(){
     const x=Math.floor(+i.value);list=x>0?combo(Math.min(x,TARGET)):[];
     const sum=sumOf(list);
     info.textContent=!x?'Amount type cheyandi.':!list.length?'Ee amount ki saripoye vaadani amount ledu.':list.map(n=>inr(n)).join(' + ')+' = '+inr(sum)+' ('+list.length+' rojulu)'+(x>sum?'. '+inr(x-sum)+' migulutundi.':'');
+    if(list.length)info.textContent+=' → '+daysText(list);
     $('syes').disabled=!list.length;
   };
   sheet('💵 Naa daggara entha undi?',[i,info],'Add cheyi',()=>{shut();add(list,key(new Date()),inr(sumOf(list))+' add ayindi! 🎉');return false});
   $('syes').disabled=true;i.focus();
 }
 function pendingPlan(){
-  const t=dayNo(key(new Date())),plan=[],taken_=new Set(Object.keys(S.done).map(Number)),has=new Set(Object.values(S.done));
-  const days=[];for(let n=1;n<=Math.min(365,t-1);n++){const d=key(dateOf(n));if(!has.has(d))days.push([n,d])}
-  days.forEach(([n,d])=>{if(!taken_.has(n)){taken_.add(n);plan.push([n,d])}});
-  let m=1;days.forEach(([n,d])=>{if(plan.some(x=>x[1]===d))return;while(m<=365&&taken_.has(m))m++;if(m<=365){taken_.add(m);plan.push([m,d])}});
-  return plan;
+  const t=dayNo(key(new Date())),a=[];
+  for(let n=1;n<=Math.min(365,t-1);n++)if(!S.done[n])a.push(n);
+  return a;
 }
 $('clear').onclick=()=>{
-  const plan=pendingPlan(),sum=sumOf(plan.map(x=>due(x[0])));
+  const plan=pendingPlan(),sum=sumOf(plan.map(due));
   sheet('Pending clear',plan.length+' rojulu · motham '+inr(sum)+' mee gullak lo vesara?','Avunu, vesanu',()=>{
-    plan.forEach(([n,d])=>S.done[n]=d);if(!S.since)S.since=Date.now();save();render();shut();
+    const d=key(new Date());plan.forEach(n=>S.done[n]=d);if(!S.since)S.since=Date.now();save();render();shut();
     popup('Pending clear! 🎉',sum,'save chesaru. Motham: '+inr(total()));return false;
   });
 };
@@ -348,7 +347,7 @@ $('reset').onclick=()=>{
 };
 $('pickb').onclick=()=>pick(key(new Date()));$('cashb').onclick=cash;
 function render(){
-  const now=key(new Date()),t=dayNo(now),count=Object.keys(S.done).length,today=on_(now),on=t>=1&&t<=365;
+  const now=key(new Date()),t=dayNo(now),count=Object.keys(S.done).length,on=t>=1&&t<=365;
   $('hi').textContent='Namaste! 👋';
   $('start').value=S.start;$('start').disabled=count>0;
   $('snote').textContent=count?'Save chesaka start date maarchalemu. Maarchali ante Challenge reset cheyandi.':'1 January nundi start cheyali ante ikkada maarchandi.';
@@ -357,17 +356,17 @@ function render(){
   $('need').textContent=on?inr(t):'—';$('tsave').textContent=inr(sumOf(payments().filter(x=>x[0]===now).map(x=>x[1])));
   const full=!!S.done[t],got=full?t:paid(t);
   $('dfill').style.width=(on?got/t*100:0)+'%';
-  $('dnote').textContent=!on?'':full?'🎉 Day '+t+' poorthi ayindi':'Inka veyalsindi '+inr(due(t));
+  $('dnote').textContent=!on?'':full?(S.done[t]<now?'★ Day '+t+' mundhe vesaru':'🎉 Day '+t+' poorthi ayindi'):'Inka veyalsindi '+inr(due(t));
   $('mark').hidden=!on;$('mark').disabled=full;
   $('partb').hidden=!on||full;
   $('mark').textContent=full?'✓ Day '+t+' complete':inr(due(t))+' save chesa';
   $('pickb').hidden=$('cashb').hidden=!on||count>=365;
   $('total').textContent=inr(total());
   $('fill').style.width=count/365*100+'%';
-  let st=0,n=today.length?t:t-1;const has=new Set(Object.values(S.done));while(n>0&&has.has(key(dateOf(n)))){st++;n--}
+  let st=0,n=Math.min(365,S.done[t]?t:t-1);while(n>0&&S.done[n]){st++;n--}
   $('prog').textContent=count+' / 365 rojulu · '+(365-count)+' migilayi · 🔥 '+st+' day streak';
   const plan=pendingPlan();$('pbox').hidden=!plan.length;
-  $('pend').textContent='Pending '+plan.length+' rojulu · '+inr(sumOf(plan.map(x=>due(x[0]))));
+  $('pend').textContent='Pending '+plan.length+' rojulu · '+inr(sumOf(plan.map(due)));
   $('rem').hidden=!isDue();if(!isDue())$('due').hidden=true;
   calendar(now);history_();badges();
 }
@@ -386,11 +385,11 @@ function calendar(now){
   ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(x=>{const e=document.createElement('small');e.textContent=x;c.append(e)});
   for(let i=new Date(y,m,1).getDay();i>0;i--)c.append(document.createElement('span'));
   for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
-    const k=key(new Date(y,m,i)),n=dayNo(k),ok=n>=1&&n<=365,list=on_(k),got=list.length,b=document.createElement('button'),e=document.createElement('em');
-    b.textContent=i;e.textContent=got?'✓₹'+sumOf(list):ok?(paid(n)&&!S.done[n]?paid(n)+'/'+n:'₹'+n):'';b.append(e);
-    b.className=(got?'done ':'')+(k===now?'now':'');
-    b.disabled=!got&&(!ok||k>now);b.setAttribute('aria-label',k+(got?', saved ₹'+sumOf(list):ok?', day '+n:''));
-    b.onclick=()=>got?remove(k):S.done[n]?pick(k):add([n],k,'Day '+n+' complete! 🎉');c.append(b);
+    const k=key(new Date(y,m,i)),n=dayNo(k),ok=n>=1&&n<=365,got=ok&&!!S.done[n],adv=got&&S.done[n]<k,b=document.createElement('button'),e=document.createElement('em');
+    b.textContent=i;e.textContent=!ok?'':got?(adv?'★':'✓')+'₹'+n:paid(n)?paid(n)+'/'+n:'₹'+n;b.append(e);
+    b.className=(got?(adv?'adv ':'done '):'')+(k===now?'now':'');
+    b.disabled=!ok||(!got&&k>now);b.setAttribute('aria-label',k+(ok?', day '+n+(adv?', saved in advance':got?', saved':''):''));
+    b.onclick=()=>got?remove(n):add([n],now,'Day '+n+' complete! 🎉');c.append(b);
   }
 }
 function row(u,a,b){const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;l.append(x,y);u.append(l)}
@@ -441,7 +440,7 @@ $('file').onchange=async()=>{
     }
     if(!confirm('Ippudunna data badulu backup pettala?'))return;
     Object.assign(S,{start:d.start,done,part,w,dmile:Math.floor(Object.keys(done).length/50)*50,amile:Math.floor(Object.keys(done).reduce((a,n)=>a+ +n,0)/1000)*1000,old:Math.max(0,Math.round(+d.old)||0),since:Date.now(),backup:Date.now()});
-    if(!d.v||d.v<2)migrate();S.v=2;S.dmile=Math.max(S.dmile,Math.min(365,+d.dmile||0));
+    S.v=3;S.dmile=Math.max(S.dmile,Math.min(365,+d.dmile||0));
     save();render();$('msg').textContent='Backup restore ayyindi.';
   }catch(e){$('msg').textContent='Ee file sarigga ledu. Prashu Podupu backup file select cheyandi.'}
   finally{$('file').value=''}

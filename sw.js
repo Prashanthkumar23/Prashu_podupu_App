@@ -1,4 +1,4 @@
-const C='gullak-v14',F=['./','index.html','manifest.json','logo-192.png','logo-512.png','logo-mask.png'];
+const C='gullak-v15',F=['./','index.html','manifest.json','logo-192.png','logo-512.png','logo-mask.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{
