@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f7a5a">
+<title>Prashu Podupu</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="logo-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#12352c;--mute:#5c766d;--line:#d5e5dd;--green:#0f7a5a;--on:#fff;--gold:#f2a51a;--soft:#e2f2ea;--bad:#b3362b}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1c17;--card:#152a23;--ink:#e8f5ee;--mute:#94b3a6;--line:#27433a;--green:#3cc795;--on:#06231a;--gold:#ffbd3d;--soft:#1d3a30;--bad:#ff8a7d;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+h1,h2{margin:0;line-height:1.25}h2{font-size:20px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px}
+input{width:100%;margin:4px 0 12px}
+button{cursor:pointer;font-weight:600;transition:transform .15s}button:active{transform:scale(.95)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--green);border-color:var(--green);color:var(--on)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;animation:up .45s ease both}
+@keyframes up{from{opacity:.2;transform:translateY(16px)}}
+.center{text-align:center}.mute{color:var(--mute);font-size:13px;margin:6px 0}
+.err{color:var(--bad);margin:0 0 8px}
+#side{position:fixed;inset:0 auto 0 0;width:236px;z-index:15;background:linear-gradient(165deg,#0f7a5a,#07382c);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 22px) 14px;display:flex;flex-direction:column;gap:8px;transition:transform .3s,visibility .3s}
+#side h1{font-size:21px;margin:0 8px 16px}
+#side button{background:none;border:0;color:#fff;text-align:left}
+#side button[aria-current]{background:#f2a51a;color:#3b2600}
+#main{margin-left:236px;padding:16px}#main>*{max-width:720px;margin-left:auto;margin-right:auto}
+header{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#menu{display:none}
+.quote{background:var(--soft);font-weight:600;font-size:16px}
+.today{background:linear-gradient(135deg,#0f7a5a,#07543e);color:#fff;border:0}
+.big{font-size:54px;font-weight:700;color:#ffd36b;line-height:1.1;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.today button{background:#f2a51a;border:0;color:#3b2600;padding:13px 26px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stats span{font-size:12px;color:var(--mute)}
+.bar{height:14px;border-radius:9px;background:var(--soft);overflow:hidden}
+#fill{height:100%;width:0;background:linear-gradient(90deg,#0f7a5a,#f2a51a);transition:width 1.2s cubic-bezier(.3,1.3,.5,1)}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center}
+.cal small{color:var(--mute)}
+.cal button{padding:3px 0;height:54px;line-height:1.2;font-size:13px}
+.cal em{display:block;font-style:normal;font-size:10px;min-height:12px}
+.cal .done{background:var(--green);border-color:var(--green);color:var(--on)}
+.cal .now{border:3px solid var(--gold)}
+ul{list-style:none;padding:0;margin:8px 0 0}
+li{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.stack{display:grid;gap:10px}
+#pop{position:fixed;inset:0;z-index:18;background:#000a;display:grid;place-items:center;padding:20px}
+#pop div{background:var(--card);border-radius:24px;padding:26px;width:min(330px,100%);text-align:center;animation:zoom .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zoom{from{transform:scale(.4);opacity:0}}
+#pnum{font-size:44px;font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+.coin{position:fixed;top:-30px;width:22px;height:22px;border-radius:50%;background:#f2a51a;color:#4a2f00;font:700 14px/22px sans-serif;text-align:center;z-index:30;pointer-events:none;animation:fall 1.9s ease-in forwards}
+@keyframes fall{to{transform:translateY(108vh) rotate(720deg)}}
+@media(max-width:760px){
+#side{transform:translateX(-100%);visibility:hidden}
+body.open #side{transform:none;visibility:visible}
+body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
+#main{margin-left:0}#menu{display:block}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.coin{display:none}}
+.ring{position:relative;width:140px;margin:6px auto}
+.ring svg{display:block;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke:var(--soft);stroke-width:12}
+.ring .arc{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.3s ease}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:24px}
+.trophy{font-size:64px;animation:spin 1.6s ease-in-out infinite}
+@keyframes spin{50%{transform:rotateY(180deg) scale(1.2)}}
+.over{position:fixed;inset:0;z-index:20;background:#000b;display:grid;place-items:center;padding:20px}
+.over>div{background:var(--card);border-radius:24px;padding:24px;width:min(330px,100%);text-align:center;animation:zoom .6s cubic-bezier(.3,1.6,.5,1)}
+#woo{z-index:22;background:#06231aee;overflow:hidden}
+#woo>div{position:relative;z-index:2}
+#wtitle{font-size:38px;color:var(--green);animation:shout .7s ease-in-out 3}
+@keyframes shout{50%{transform:scale(1.18) rotate(-4deg)}}
+.medal{width:150px;height:150px;margin:10px auto;border-radius:50%;display:grid;place-content:center;font-size:52px;line-height:1.1;background:radial-gradient(circle,#ffe08a,#f2a51a);color:#4a2f00;border:8px double #7a5200;animation:stamp .9s cubic-bezier(.3,1.7,.5,1) both}
+.medal b{font-size:18px}
+.hundred .medal{background:conic-gradient(#ffd36b,#fff3c4,#f2a51a,#fff3c4,#ffd36b);box-shadow:0 0 45px #ffd36b}
+@keyframes stamp{from{transform:scale(3) rotate(-200deg);opacity:0}}
+.bit{position:fixed;width:10px;height:14px;z-index:1;pointer-events:none;border-radius:2px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.badges span{background:var(--soft);border-radius:20px;padding:6px 12px;font-weight:600}
+</style>
+<link rel="icon" href="logo-192.png">
+</head>
+<body>
+<div id="app">
+<nav id="side" aria-label="Menu"><img src="logo-192.png" alt="" width="84" height="84" style="border-radius:20px;margin:0 8px"><h1>Prashu Podupu</h1>
+  <button data-go="home">🏠 Home</button><button data-go="calendar">📅 365 Calendar</button><button data-go="history">📜 History</button><button data-go="settings">⚙️ Settings</button>
+</nav>
+<div id="shade"></div>
+<main id="main">
+  <header><button id="menu" aria-label="Menu">☰</button><h2 id="hi"></h2></header>
+  <p class="err" id="serr" role="alert"></p>
+  <div data-page="home">
+    <section class="card warn center" id="rem" hidden><p>30 rojulu nundi backup cheyaledu.</p><button class="go" data-backup>Backup download</button></section>
+    <section class="card quote center" id="quote"></section>
+    <section class="card today center"><div id="dayl"></div><div class="big" id="amt"></div><button id="mark"></button></section>
+    <div class="stats">
+      <div><b id="tsave"></b><span>ee roju save chesindi</span></div>
+      <div><b id="total"></b><span>motham save ayindi</span></div>
+      <div><b id="pend"></b><span>pending (miss ayinavi)</span></div>
+      <div><b id="streak"></b><span>day streak 🔥</span></div>
+    </div>
+    <section class="card center"><div class="ring" id="hring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg><b></b></div><p class="mute" id="left"></p></section>
+    <section class="card"><div class="bar"><div id="fill"></div></div><p class="mute center" id="prog"></p></section>
+  </div>
+  <div data-page="calendar" hidden><section class="card">
+    <div class="mhead"><button id="prev" aria-label="Previous month">‹</button><h2 id="mt"></h2><button id="next" aria-label="Next month">›</button></div>
+    <div class="cal" id="cal"></div>
+    <p class="mute center">Date tap chesthe aa roju amount save ayinattu mark avutundi. Malli tap chesthe teesestundi.</p>
+  </section></div>
+  <div data-page="history" hidden>
+    <section class="card"><h2>🏅 Achievements</h2><div class="badges" id="badges"></div></section>
+    <section class="card"><h2>Nela vaari savings</h2><ul id="hist"></ul></section>
+    <section class="card"><h2>Withdraw</h2>
+      <form id="wform"><label for="wamt">Vaadina amount (₹)</label><input id="wamt" type="number" min="1" step="1" inputmode="numeric" required><p class="err" id="werr" role="alert"></p><button class="go">Withdraw</button></form>
+      <ul id="wlist"></ul></section>
+  </div>
+  <div data-page="settings" hidden><section class="card stack">
+    <h2>Settings</h2>
+    <div><label for="start">Challenge start date</label><input id="start" type="date"><p class="mute" id="snote"></p></div>
+    <button data-backup>Backup download</button>
+    <button id="imp">Backup restore</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p class="mute" id="msg" role="status"></p>
+  </section></div>
+</main>
+</div>
+<div id="mile" class="over" role="dialog" aria-modal="true" hidden><div><div class="trophy">🏆</div><h2 id="mtitle"></h2><div class="ring" id="mring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52" pathLength="100"/></svg><b></b></div><p id="mtext"></p><button class="go" id="mok">Continue</button></div></div>
+<div id="woo" class="over" role="dialog" aria-modal="true" hidden><div><h2 id="wtitle">Wohooo!</h2><div class="medal" aria-hidden="true"><span id="wicon"></span><b id="wnum"></b></div><h2 id="wname"></h2><p id="wtext"></p><button class="go" id="wok">Claim cheyandi 🎁</button></div></div>
+<div id="due" class="over" role="dialog" aria-modal="true" hidden><div><h2>⏰ Backup time!</h2><p>30 rojulu ayyindi. Data safe ga undalante ippude backup download cheyandi.</p><button class="go" data-backup>Backup download</button> <button id="later">Tarvatha</button></div></div>
+<div id="pop" role="dialog" aria-modal="true" hidden><div><h2 id="ptitle"></h2><div id="pnum"></div><p id="ptext" class="mute"></p><button class="go" id="pok">Super!</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id),KEY='prashu-365',TARGET=365*366/2;
+const Q=["Ee roju oka rupayi, repu oka kala.","Chinna chukkale samudram avuthayi.","Speed kaadu, continue cheyadame mukhyam.","Kharchu chese mundu okasari aalochinchandi.","Mee future self meeku thanks cheptundi.","Modalupettadame saga vijayam.","Ee roju dachina dabbu, repu dhairyam.","Aaganantha varaku, nemmadi ayina parledu.","Alavatu chinnadi, phalitham peddadi.","Jeetham raagane mundu savings, tarvatha kharchu.","Okka roju miss ayina, challenge vadalakandi.","Avasaram veru, korika veru.","Prathi rupayi oka adugu.","Ninnati kanna ee roju okka rupayi ekkuva.","Opika unte gullak nindutundi.","Appu leni jeevitham, prasanthamaina nidra.","Mee goal mee chetilone undi.","Chinna tyagam, pedda santhosham.","Kalalu kanandi, vaati kosam dachandi.","Ee roju kuda meeru cheyagalaru!"];
+const fresh=()=>({amile:0,dmile:0,seen:'',start:'',done:{},w:[],old:0,backup:0,since:0});
+let S=fresh(),view=new Date();
+const inr=n=>'₹'+n.toLocaleString('en-IN');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const date=k=>new Date(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8));
+const utc=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8));
+const dayNo=k=>Math.round((utc(k)-utc(S.start))/864e5)+1;
+const dateOf=n=>{const d=date(S.start);d.setDate(d.getDate()+n-1);return d};
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.charCodeAt(0))>>>0;return String(h)};
+const saved=()=>Object.keys(S.done).reduce((a,n)=>a+ +n,0);
+const taken=()=>S.w.reduce((a,x)=>a+x.amt,0);
+const total=()=>S.old+saved()-taken();
+function save(){$('serr').textContent='';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('serr').textContent='Save avvaledu. Phone storage check cheyandi.'}}
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d){S=Object.assign(fresh(),d);return}
+    const o=JSON.parse(localStorage.getItem('gullak-v1'));
+    if(o){const sum=x=>Object.values(x||{}).reduce((a,b)=>a+b,0);S.old=Math.max(0,sum(o.e)-sum(o.w))}
+  }catch(e){}
+}
+function daily(){
+  const now=key(new Date()),t=dayNo(now),c=Object.keys(S.done).length;
+  if(S.seen===now)return;
+  S.seen=now;save();
+  popup(percent(c)+'% complete',total(),'motham save ayindi · '+c+' rojulu complete, '+(365-c)+' migilayi'+(t>=1&&t<=365&&!S.done[t]?' · ee roju '+inr(t)+' save cheyandi':''));
+}
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function burst(x,y,delay){
+  if(calm())return;
+  const col=['#f2a51a','#ffd36b','#3cc795','#ff6b6b','#6bc5ff','#d78bff'];
+  for(let i=0;i<34;i++){
+    const e=document.createElement('i'),a=Math.random()*6.283,d=70+Math.random()*150;
+    e.className='bit';e.style.cssText=`left:${x}px;top:${y}px;background:${col[i%6]}`;$('woo').append(e);
+    e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) rotate(${i*40}deg)`,opacity:1,offset:.6},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+160}px) rotate(${i*70}deg)`,opacity:0}],{duration:1500,delay,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove();
+  }
+}
+const badge=m=>m>=365?['👑','Challenge Champion']:m%100===0?[['💎','Diamond Saver'],['🦁','Savings Simham'],['🌟','Superstar Saver']][m/100-1]:[['🚀','Rocket Start'],['🔥','Fire Saver'],['⚡','Power Saver'],['🏆','Legend Saver']][Math.floor(m/100)];
+function woo(){
+  const c=Object.keys(S.done).length,m=c>=365?365:Math.floor(c/50)*50;
+  if(!m||m<=S.dmile)return false;
+  S.dmile=m;save();history_();
+  const big=m%100===0||m===365,[icon,name]=badge(m);
+  $('woo').classList.toggle('hundred',big);
+  $('wtitle').textContent=big?'WOHOOO!!! 🎆':'Wohooo! 🎊';
+  $('wicon').textContent=icon;$('wnum').textContent=m+' DAYS';$('wname').textContent=name;
+  $('wtext').textContent=percent(c)+'% complete · '+(365-c)+' rojulu migilayi';
+  $('woo').hidden=false;$('wok').focus();
+  const W=innerWidth,H=innerHeight;
+  if(big)for(let i=0;i<6;i++)burst(W*(.15+Math.random()*.7),H*(.1+Math.random()*.5),i*350);
+  else{burst(0,H*.7,0);burst(W,H*.7,200);burst(W/2,H*.15,450)}
+  return true;
+}
+function coins(){
+  for(let i=0;i<36;i++){const c=document.createElement('i');c.className='coin';c.textContent='₹';c.style.left=Math.random()*94+'vw';c.style.animationDelay=Math.random()*.8+'s';document.body.append(c);setTimeout(()=>c.remove(),2900)}
+}
+function popup(title,to,text){
+  $('ptitle').textContent=title;$('ptext').textContent=text;$('pop').hidden=false;$('pok').focus();
+  const t0=performance.now();
+  const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/900));$('pnum').textContent=inr(Math.round(to*p));if(p<1)requestAnimationFrame(step)};
+  requestAnimationFrame(step);coins();
+}
+function ring(id,pct){
+  const e=$(id);e.querySelector('b').textContent=pct+'%';
+  e.querySelector('.arc').style.strokeDashoffset=100-pct;
+}
+const percent=n=>Math.floor(n/365*1000)/10;
+function milestone(){
+  const c=Object.keys(S.done).length,m=Math.floor(saved()/1000)*1000;
+  if(!m||m<=S.amile)return;
+  S.amile=m;save();
+  $('mtitle').textContent=c===365?'365 challenge poorthi! 👑':inr(m)+' daatesaru! 🎉';
+  $('mtext').textContent=c+' rojulu ayyayi · inka '+(365-c)+' rojulu migilayi. Motham: '+inr(total());
+  $('mring').querySelector('.arc').style.strokeDashoffset=100;
+  $('mile').hidden=false;$('mok').focus();coins();setTimeout(()=>ring('mring',percent(c)),100);
+}
+$('pok').onclick=()=>{$('pop').hidden=true;if(!woo())milestone()};
+$('wok').onclick=()=>{$('woo').hidden=true;milestone()};
+$('mok').onclick=()=>$('mile').hidden=true;
+$('later').onclick=()=>$('due').hidden=true;
+const isDue=()=>!!S.since&&Date.now()-(S.backup||S.since)>=30*864e5;
+function remind(){if(isDue())$('due').hidden=false}
+$('start').onchange=()=>{if($('start').value&&!Object.keys(S.done).length){S.start=$('start').value;view=date(S.start);save();render()}};
+function toggle(n){
+  if(S.done[n]){
+    if(total()-n<0){$('serr').textContent='Ee amount already withdraw chesaru, teeyalemu.';return}
+    delete S.done[n];save();render();return;
+  }
+  S.done[n]=key(new Date());if(!S.since)S.since=Date.now();save();render();
+  popup('Day '+n+' complete! 🎉',n,'save chesaru. Motham: '+inr(total()));
+}
+function render(){
+  const now=key(new Date()),t=dayNo(now),upto=Math.min(365,Math.max(0,t)),count=Object.keys(S.done).length;
+  $('hi').textContent='Namaste! 👋';
+  ring('hring',percent(count));
+  $('left').textContent=count+' rojulu complete · '+(365-count)+' rojulu migilayi';
+  $('start').value=S.start;$('start').disabled=count>0;
+  $('snote').textContent=count?'Save chesaka start date maarchalemu.':'1 January nundi start cheyali ante ikkada maarchandi.';
+  $('quote').textContent='“'+Q[Math.floor(utc(now)/864e5)%Q.length]+'”';
+  const on=t>=1&&t<=365;
+  $('dayl').textContent=on?'Day '+t+' of 365 · ee roju amount':t<1?'Challenge inka start avvaledu':'365 rojulu poorthi ayyayi';
+  $('amt').textContent=on?inr(t):t<1?date(S.start).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'🏆';
+  $('mark').hidden=!on;$('mark').disabled=!!S.done[t];
+  $('mark').textContent=S.done[t]?'✓ Ee roju save ayindi':inr(t)+' save chesa';
+  $('tsave').textContent=inr(Object.entries(S.done).filter(e=>e[1]===now).reduce((a,e)=>a+ +e[0],0));
+  $('total').textContent=inr(total());
+  let pend=0;for(let n=1;n<=Math.min(365,t-1);n++)if(!S.done[n])pend+=n;
+  $('pend').textContent=inr(pend);
+  let s=0,n=S.done[upto]?upto:upto-1;while(n>0&&S.done[n]){s++;n--}
+  $('streak').textContent=s;
+  $('fill').style.width=count/365*100+'%';
+  $('prog').textContent=count+' / 365 rojulu · '+inr(saved())+' / '+inr(TARGET);
+  $('rem').hidden=!isDue();if(!isDue())$('due').hidden=true;
+  calendar(now);history_();
+}
+function calendar(now){
+  const y=view.getFullYear(),m=view.getMonth(),c=$('cal');c.textContent='';
+  $('mt').textContent=view.toLocaleString('en-IN',{month:'long',year:'numeric'});
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(x=>{const e=document.createElement('small');e.textContent=x;c.append(e)});
+  for(let i=new Date(y,m,1).getDay();i>0;i--)c.append(document.createElement('span'));
+  for(let i=1;i<=new Date(y,m+1,0).getDate();i++){
+    const k=key(new Date(y,m,i)),n=dayNo(k),ok=n>=1&&n<=365,b=document.createElement('button'),e=document.createElement('em');
+    b.textContent=i;e.textContent=ok?(S.done[n]?'✓':'')+'₹'+n:'';b.append(e);
+    b.className=(ok&&S.done[n]?'done ':'')+(k===now?'now':'');
+    b.disabled=!ok||k>now;b.setAttribute('aria-label',k+(ok?', day '+n+(S.done[n]?', saved':''):''));
+    b.onclick=()=>toggle(n);c.append(b);
+  }
+}
+function row(u,a,b){const l=document.createElement('li'),x=document.createElement('span'),y=document.createElement('b');x.textContent=a;y.textContent=b;l.append(x,y);u.append(l)}
+function history_(){
+  const g=$('badges');g.textContent='';
+  for(let i=50;i<=365;i=i===350?365:i+50){if(i>S.dmile)break;const e=document.createElement('span');e.textContent=badge(i).join(' ')+' · '+i;g.append(e)}
+  if(!S.dmile)g.textContent='50 rojulu complete chesthe modati achievement!';
+  const m={};for(const n in S.done){const k=key(dateOf(+n)).slice(0,7);m[k]=(m[k]||0)+ +n}
+  const u=$('hist');u.textContent='';
+  Object.keys(m).sort().reverse().forEach(k=>row(u,date(k+'-01').toLocaleString('en-IN',{month:'long',year:'numeric'}),inr(m[k])));
+  if(S.old)row(u,'Challenge mundu savings',inr(S.old));
+  if(!u.children.length)row(u,'Inka emi save cheyaledu','₹0');
+  const w=$('wlist');w.textContent='';
+  [...S.w].reverse().forEach(x=>row(w,date(x.d).toLocaleDateString('en-IN'),'-'+inr(x.amt)));
+}
+$('wform').onsubmit=ev=>{
+  ev.preventDefault();const v=Math.round(+$('wamt').value);
+  if(v<1)return;
+  if(v>total())return $('werr').textContent='Dachina dabbu kanna ekkuva withdraw cheyalem.';
+  S.w.push({d:key(new Date()),amt:v});$('wamt').value='';$('werr').textContent='';save();render();
+};
+$('mark').onclick=()=>toggle(dayNo(key(new Date())));
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);render()};
+function drawer(o){document.body.classList.toggle('open',o)}
+function go(p){
+  document.querySelectorAll('[data-page]').forEach(e=>e.hidden=e.dataset.page!==p);
+  document.querySelectorAll('[data-go]').forEach(e=>e.dataset.go===p?e.setAttribute('aria-current','page'):e.removeAttribute('aria-current'));
+  drawer(false);scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+$('menu').onclick=()=>drawer(true);$('shade').onclick=()=>drawer(false);
+document.querySelectorAll('[data-backup]').forEach(b=>b.onclick=()=>{
+  S.backup=Date.now();const data=S;
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='prashu-podupu-backup.json';a.click();save();render();
+});
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;
+  try{
+    const d=JSON.parse(await f.text()),isDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
+    if(!d||!isDay(d.start)||typeof d.done!=='object'||!Array.isArray(d.w))throw 0;
+    const done={};for(const [n,v] of Object.entries(d.done))if(Number.isInteger(+n)&&+n>=1&&+n<=365&&isDay(v))done[n]=v;
+    const w=d.w.filter(x=>x&&isDay(x.d)&&x.amt>0).map(x=>({d:x.d,amt:Math.round(x.amt)}));
+    if(!confirm('Ippudunna data badulu backup pettala?'))return;
+    Object.assign(S,{start:d.start,done,w,dmile:Math.floor(Object.keys(done).length/50)*50,amile:Math.floor(Object.keys(done).reduce((a,n)=>a+ +n,0)/1000)*1000,old:Math.max(0,Math.round(+d.old)||0),since:Date.now(),backup:Date.now()});
+    save();render();$('msg').textContent='Backup restore ayyindi.';
+  }catch(e){$('msg').textContent='Ee file sarigga ledu. Prashu Podupu backup file select cheyandi.'}
+  finally{$('file').value=''}
+};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();remind();daily()}});
+load();if(!S.start){S.start=key(new Date());save()}
+go('home');render();remind();daily();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
