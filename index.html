@@ -84,10 +84,18 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
 .bit{position:fixed;width:10px;height:14px;z-index:1;pointer-events:none;border-radius:2px}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .badges span{background:var(--soft);border-radius:20px;padding:6px 12px;font-weight:600}
+#splash{position:fixed;inset:0;z-index:50;background:linear-gradient(135deg,#13916b,#062d23);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .4s}
+#splash img{width:min(240px,62vw);border-radius:40px;box-shadow:0 18px 50px #0007;animation:enter .8s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes enter{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+#splash div{width:170px;height:7px;border-radius:5px;background:#ffffff30;overflow:hidden}
+#splash i{display:block;height:100%;background:#ffc53d;transform-origin:left;animation:load 2.5s ease-in-out both}
+@keyframes load{from{transform:scaleX(0)}}
+#splash.out{opacity:0;pointer-events:none}
 </style>
 <link rel="icon" href="logo-192.png">
 </head>
 <body>
+<div id="splash" role="status" aria-label="Loading"><img src="logo-512.png" alt="Prashu Podupu"><div><i></i></div></div>
 <div id="app">
 <nav id="side" aria-label="Menu"><img src="logo-192.png" alt="" width="84" height="84" style="border-radius:20px;margin:0 8px"><h1>Prashu Podupu</h1>
   <button data-go="home">🏠 Home</button><button data-go="calendar">📅 365 Calendar</button><button data-go="history">📜 History</button><button data-go="settings">⚙️ Settings</button>
@@ -314,9 +322,17 @@ $('file').onchange=async()=>{
   }catch(e){$('msg').textContent='Ee file sarigga ledu. Prashu Podupu backup file select cheyandi.'}
   finally{$('file').value=''}
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();remind();daily()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ready){render();remind();daily()}});
 load();if(!S.start){S.start=key(new Date());save()}
-go('home');render();remind();daily();
+go('home');render();
+let ready=false;
+function start(){
+  if(ready)return;ready=true;
+  $('splash').classList.add('out');setTimeout(()=>$('splash').remove(),450);
+  remind();daily();
+}
+const timer=setTimeout(start,2500);
+$('splash').onclick=()=>{clearTimeout(timer);start()};
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
 </script>
