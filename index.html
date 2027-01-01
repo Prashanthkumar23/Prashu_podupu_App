@@ -147,6 +147,12 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
     <button id="imp">Backup restore</button>
     <input type="file" id="file" accept=".json,application/json" hidden>
     <p class="mute" id="msg" role="status"></p>
+    <h2>⏰ Daily reminder</h2>
+    <div><label for="rtime">Reminder time</label><input id="rtime" type="time"></div>
+    <button id="tone">🔔 Tone vinandi</button>
+    <button id="gcal" class="go">Google Calendar lo add cheyi</button>
+    <button id="ics">Vere calendar (iPhone) file</button>
+    <p class="mute">App close lo unna ravalante paina calendar lo add cheyandi. App open lo unte ee time ki tone tho gurtu chestundi.</p>
     <button id="reset" style="color:var(--bad)">Challenge reset</button>
   </section></div>
 </main>
@@ -160,7 +166,7 @@ body.open #shade{position:fixed;inset:0;background:#0007;z-index:14}
 <script>
 const $=id=>document.getElementById(id),KEY='prashu-365',TARGET=365*366/2;
 const Q=["Ee roju oka rupayi, repu oka kala.","Chinna chukkale samudram avuthayi.","Speed kaadu, continue cheyadame mukhyam.","Kharchu chese mundu okasari aalochinchandi.","Mee future self meeku thanks cheptundi.","Modalupettadame saga vijayam.","Ee roju dachina dabbu, repu dhairyam.","Aaganantha varaku, nemmadi ayina parledu.","Alavatu chinnadi, phalitham peddadi.","Jeetham raagane mundu savings, tarvatha kharchu.","Okka roju miss ayina, challenge vadalakandi.","Avasaram veru, korika veru.","Prathi rupayi oka adugu.","Ninnati kanna ee roju okka rupayi ekkuva.","Opika unte gullak nindutundi.","Appu leni jeevitham, prasanthamaina nidra.","Mee goal mee chetilone undi.","Chinna tyagam, pedda santhosham.","Kalalu kanandi, vaati kosam dachandi.","Ee roju kuda meeru cheyagalaru!"];
-const fresh=()=>({v:3,amile:0,dmile:0,seen:'',start:'',done:{},part:{},w:[],old:0,backup:0,since:0});
+const fresh=()=>({rtime:'20:00',reminded:'',v:3,amile:0,dmile:0,seen:'',start:'',done:{},part:{},w:[],old:0,backup:0,since:0});
 let S=fresh(),view=new Date();
 const inr=n=>'₹'+n.toLocaleString('en-IN');
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -335,6 +341,48 @@ function part(){
   $('syes').disabled=true;i.focus();
 }
 $('partb').onclick=part;
+let ac=null;
+function chime(){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    [880,1108.7,1318.5,1760].forEach((f,i)=>{
+      const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.16;
+      o.frequency.value=f;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);
+      o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.55);
+    });
+  }catch(e){}
+}
+addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}});
+function nudge(){
+  const now=new Date(),d=key(now),t=dayNo(d);
+  if(!ready||document.hidden||t<1||t>365||S.done[t]||S.reminded===d)return;
+  if(now.toTimeString().slice(0,5)<S.rtime)return;
+  if(['pop','mile','woo','due','sheet'].some(i=>!$(i).hidden))return;
+  S.reminded=d;save();chime();
+  sheet('⏰ Podupu time!','Ee roju '+inr(due(t))+' mee gullak lo veyyandi. Chinna adugu, pedda savings! 💰','Ippude vestanu',()=>go('home'));
+}
+setInterval(nudge,15000);
+const TITLE='💰 Prashu Podupu: ee roju savings veyyandi',NOTE='Chinna adugu, pedda savings! App open chesi ee roju amount veyyandi.';
+function plan_(){
+  const today=key(new Date()),first=today<S.start?S.start:today,count=365-dayNo(first)+1;
+  const at=S.rtime.replace(':','')+'00',day=first.replace(/-/g,''),end=new Date(date(first));
+  const [h,m]=S.rtime.split(':').map(Number);end.setHours(h,m+10);
+  return {count,from:day+'T'+at,to:key(end).replace(/-/g,'')+'T'+end.toTimeString().slice(0,5).replace(':','')+'00'};
+}
+$('rtime').onchange=()=>{if($('rtime').value){S.rtime=$('rtime').value;S.reminded='';save()}};
+$('tone').onclick=chime;
+$('gcal').onclick=()=>{
+  const e=plan_();if(e.count<1)return;
+  const q=new URLSearchParams({action:'TEMPLATE',text:TITLE,details:NOTE,dates:e.from+'/'+e.to,recur:'RRULE:FREQ=DAILY;COUNT='+e.count,ctz:Intl.DateTimeFormat().resolvedOptions().timeZone});
+  const a=document.createElement('a');a.href='https://calendar.google.com/calendar/render?'+q;a.target='_blank';a.rel='noopener';a.click();
+};
+$('ics').onclick=()=>{
+  const e=plan_();if(e.count<1)return;
+  const text=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Prashu Podupu//EN','BEGIN:VEVENT','UID:prashu-podupu-daily@app','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),
+    'DTSTART:'+e.from,'DTEND:'+e.to,'RRULE:FREQ=DAILY;COUNT='+e.count,'SUMMARY:'+TITLE,'DESCRIPTION:'+NOTE,
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+TITLE,'TRIGGER:PT0S','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar'}));a.download='prashu-podupu-reminder.ics';a.click();
+};
 $('reset').onclick=()=>{
   const p=document.createElement('p'),l=document.createElement('label'),i=document.createElement('input'),b=document.createElement('button');
   p.textContent='Savings, withdraw records anni delete avutayi. Badges alage untayi. Mundu backup download cheyandi.';
@@ -349,7 +397,7 @@ $('pickb').onclick=()=>pick(key(new Date()));$('cashb').onclick=cash;
 function render(){
   const now=key(new Date()),t=dayNo(now),count=Object.keys(S.done).length,on=t>=1&&t<=365;
   $('hi').textContent='Namaste! 👋';
-  $('start').value=S.start;$('start').disabled=count>0;
+  $('start').value=S.start;$('rtime').value=S.rtime;$('start').disabled=count>0;
   $('snote').textContent=count?'Save chesaka start date maarchalemu. Maarchali ante Challenge reset cheyandi.':'1 January nundi start cheyali ante ikkada maarchandi.';
   $('quote').textContent='“'+Q[Math.floor(utc(now)/864e5)%Q.length]+'”';
   $('dayl').textContent=on?'Day '+t+' of 365':t<1?'Challenge '+date(S.start).toLocaleDateString('en-IN',{day:'numeric',month:'long'})+' na start':'365 rojulu poorthi ayyayi';
